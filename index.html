@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PulseHUD • Game Launcher</title>
+<style>
+:root{--cor:#3fb950;--op:0.92;--esc:1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#090d16;color:#fff;padding:16px;overflow-x:hidden}
+@keyframes borda{0%{border-color:#ffbe0b}50%{border-color:#3fb950}100%{border-color:#fb5607}}
+.wrap{transform:scale(var(--esc));transform-origin:top center}
+.card{background:rgba(20,27,41,var(--op));border:2px solid #ffbe0b;animation:borda 4s infinite;border-radius:20px;padding:18px;width:100%;max-width:420px;margin:0 auto 14px auto;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,0.65)}
+.tag{display:inline-block;background:rgba(255,190,11,0.15);color:#ffbe0b;border:1px solid rgba(255,190,11,0.4);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:10px}
+h1{font-size:22px;font-weight:900;margin-bottom:4px}
+h2{font-size:14px;font-weight:900;margin-bottom:12px;color:#ffbe0b;text-align:left}
+.sub{font-size:11px;color:#8b949e;text-align:left;margin-bottom:6px}
+.hud-box{background:rgba(13,17,23,var(--op));border:1px solid var(--cor);border-radius:11px;padding:10px 12px;text-align:left;margin-bottom:10px;box-shadow:0 6px 18px rgba(0,0,0,0.65)}
+.hud-box.estilo-min{border:none;border-radius:8px;box-shadow:none}
+.hud-box.estilo-glass{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);border-radius:14px}
+.hud-box.hot{border-color:#f85149 !important;box-shadow:0 0 16px rgba(248,81,73,0.85) !important}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.fps-lbl{color:var(--cor);font-weight:900;font-size:13px}
+.hud-box.hot .fps-lbl{color:#f85149}
+.score{font-weight:900;font-size:12px}
+.score.bom{color:#3fb950}.score.mid{color:#ffbe0b}.score.ruim{color:#f85149}
+.line{font-size:11px;line-height:1.5;color:#e6edf3;margin-bottom:2px}
+.lbl{color:#8b949e}
+.warn{color:#ffbe0b;font-weight:700;font-size:11px;margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,190,11,0.12);border:1px solid rgba(255,190,11,0.35);display:none}
+.barra{height:4px;background:#21262d;border-radius:2px;overflow:hidden;margin:6px 0}
+.barra>div{height:100%;width:0%;background:var(--cor);transition:width 0.4s}
+canvas.mini-graf{display:block;margin-top:6px;width:100%;height:36px;background:#090d16;border-radius:6px}
+.hud-btns{display:flex;gap:6px;margin-top:8px}
+.btn-min{flex:1;background:#21262d;color:#ffbe0b;border:1px solid rgba(255,190,11,0.4);border-radius:6px;padding:5px 8px;font-weight:900;font-size:11px;cursor:pointer}
+.game{background:#0d1117;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:12px}
+.ico{width:76px;height:76px;border-radius:18px;background:#161f30;display:flex;align-items:center;justify-content:center;margin:0 auto 8px auto;font-size:26px;font-weight:900;color:#ffbe0b;border:1px solid rgba(255,255,255,0.12)}
+.gname{font-size:15px;font-weight:900;margin-bottom:4px}
+.gst{font-size:11px;margin-bottom:10px;color:#8b949e}
+.btn-sec{width:100%;padding:11px 10px;margin-bottom:10px;border-radius:11px;border:1px solid rgba(255,255,255,0.14);background:#161f30;color:#e6edf3;font-size:12px;font-weight:700;cursor:pointer}
+.btn-play{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#ffbe0b,#fb5607);color:#111;font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:0.6px;cursor:pointer}
+.btn-mini{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:#161f30;color:#e6edf3;font-size:11px;font-weight:700;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:10px;gap:8px}
+.row2{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.lblr{text-align:left;flex:1}
+input[type=range]{width:100%;margin-bottom:10px}
+input[type=text],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0d1117;color:#fff;margin-bottom:10px;font-size:13px}
+.chips{display:flex;gap:10px;justify-content:center;margin:6px 0 12px 0}
+.chip{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.chip.sel{border-color:#fff}
+.out{font-size:12px;color:#e6edf3;margin-top:4px;min-height:16px}
+.app{display:flex;align-items:center;gap:10px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:8px;margin-bottom:8px;text-align:left}
+.aico{width:42px;height:42px;border-radius:10px;background:#161f30;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#58a6ff;flex-shrink:0}
+.amid{flex:1;min-width:0}
+.aname{font-size:13px;font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abtns{display:flex;gap:6px;flex-wrap:wrap}
+canvas.g{width:100%;height:70px;background:#0d1117;border-radius:10px;margin-bottom:4px;display:block}
+.adv{display:none}.adv.on{display:block}
+.preset{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.preset button{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#161f30;color:#e6edf3;font-size:12px;font-weight:700;cursor:pointer}
+.preset button.on{background:linear-gradient(135deg,#ffbe0b,#fb5607);color:#111}
+.toast-box{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#161f30;color:#fff;border:1px solid #ffbe0b;padding:10px 14px;border-radius:12px;font-size:12px;z-index:999;max-width:90%;text-align:center;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.7)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="tag">PULSEHUD • CORRIGIDO</div>
+    <h1>PulseHUD</h1>
+    <div class="sub" style="text-align:center;">Game Launcher • Sessão, FPS, Presets e Backup</div>
+  </div>
+
+  <div class="card">
+    <h2>HUD da sessão</h2>
+    <div class="hud-box" id="hudBox">
+      <div class="hud-top">
+        <span class="fps-lbl">FPS: <span id="fpsHud">--</span></span>
+        <span class="score bom" id="scoreHud">100/100</span>
+      </div>
+      <div class="line"><span class="lbl">Tempo:</span> <span id="tempoHud">00:00</span> • <span class="lbl">Jogo ativo:</span> <span id="jogoAtivoHud">Nenhum</span></div>
+      <div class="barra"><div id="barraPausa"></div></div>
+      <div class="line"><span class="lbl">RAM:</span> <span id="ramHud">2450/6144MB</span> • <span class="lbl">Temp:</span> <span id="tempHud">37.5°C</span></div>
+      <div class="line"><span class="lbl">Rede:</span> <span id="redeHud">Online</span> • <span class="lbl">Ping:</span> <span id="pingHud">-- ms</span></div>
+      <div class="line"><span class="lbl">DND:</span> <span id="dndHud">Off</span> • <span class="lbl">Maratona:</span> <span id="maratonaHud">Não</span></div>
+      <div class="warn" id="avisoHud"></div>
+      <canvas class="mini-graf" id="grafHud" width="320" height="36"></canvas>
+      <div class="hud-btns">
+        <button class="btn-min" id="hudLimpar">Limpar RAM</button>
+        <button class="btn-min" id="hudPausar">Pausar</button>
+        <button class="btn-min" id="hudEncerrar">Encerrar</button>
+      </div>
+    </div>
+    <div class="sub">Rodando via Web Viewer no PulseHUD.</div>
+  </div>
+
+  <div class="card">
+    <h2>Jogos</h2>
+    <div id="lista"></div>
+  </div>
+
+  <div class="card">
+    <h2>Apps / Atalhos</h2>
+    <button class="btn-sec" id="btnApps">Ver lista de apps e atalhos</button>
+    <div id="appsBox" style="display:none">
+      <input type="text" id="busca" placeholder="Buscar app ou jogo...">
+      <div class="sub" id="contaApps"></div>
+      <div id="apps"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ferramentas</h2>
+    <button class="btn-sec" id="bRam">Limpar RAM agora</button>
+    <button class="btn-sec" id="bVel">Testar velocidade da internet</button>
+    <div class="out" id="vel"></div>
+    <button class="btn-sec" style="margin-top:8px" id="bModo">Informações de desempenho / modo</button>
+    <div class="out" id="outModo"></div>
+  </div>
+
+  <div class="card">
+    <h2>Histórico da partida</h2>
+    <div class="sub">Grava amostras enquanto o HUD não está pausado.</div>
+    <div class="sub">Temperatura</div><canvas class="g" id="gTemp" width="320" height="70"></canvas><div class="sub" id="rTemp"></div>
+    <div class="sub">RAM usada</div><canvas class="g" id="gRam" width="320" height="70"></canvas><div class="sub" id="rRam"></div>
+    <div class="sub">FPS</div><canvas class="g" id="gFps" width="320" height="70"></canvas><div class="sub" id="rFps"></div>
+    <button class="btn-sec" style="margin-top:8px" id="bHist">Atualizar histórico</button>
+    <button class="btn-sec" id="bCsv">Exportar histórico em CSV</button>
+    <button class="btn-sec" id="bShare">Compartilhar último score</button>
+  </div>
+
+  <div class="card">
+    <h2>Presets</h2>
+    <div class="preset">
+      <button id="pCasual" onclick="aplicarPreset('casual')">Casual</button>
+      <button id="pMaratona" onclick="aplicarPreset('maratona')">Maratona</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Painel</h2>
+    <div class="sub">Estilo</div>
+    <select id="selEstilo">
+      <option value="0">Neon (atual)</option>
+      <option value="1">Minimalista</option>
+      <option value="2">Vidro (glass)</option>
+    </select>
+    <div class="sub">Transparência: <span id="vOp">92%</span></div><input type="range" id="rOp" min="40" max="100">
+    <div class="sub">Tamanho: <span id="vEsc">100%</span></div><input type="range" id="rEsc" min="80" max="140">
+    <div class="sub">Alerta de calor a partir de: <span id="vLim">42 °C</span></div><input type="range" id="rLim" min="38" max="50">
+    <div class="sub">Lembrete de pausa: <span id="vPausa">60 min</span></div><input type="range" id="rPausa" min="0" max="180" step="5">
+    <div class="sub">Cor do painel</div><div class="chips" id="chips"></div>
+    <div class="row"><span class="lblr">Não perturbe durante o jogo</span><input type="checkbox" id="cDnd"></div>
+    <div class="row"><span class="lblr">Modo noturno (22h-6h)</span><input type="checkbox" id="cNoturno"></div>
+  </div>
+
+  <div class="card">
+    <h2>Avançado</h2>
+    <button class="btn-sec" id="btnAdv">Mostrar opções avançadas</button>
+    <div class="adv" id="advBox">
+      <div class="sub">Auto-boost de RAM</div>
+      <div class="row"><span class="lblr">Ativar auto-boost</span><input type="checkbox" id="cAutoBoost"></div>
+      <div class="sub">Intervalo (min): <span id="vBoostInt">10</span></div><input type="range" id="rBoostInt" min="1" max="60">
+      <div class="row"><span class="lblr">Auto-boost quando trava</span><input type="checkbox" id="cBoostTrav"></div>
+      <div class="row"><span class="lblr">Reduzir brilho quando quente</span><input type="checkbox" id="cAutoBrilho"></div>
+      <div class="sub">Vibração / som do alerta</div>
+      <select id="selVib">
+        <option value="0">Silencioso</option>
+        <option value="1">Bipe (WebAudio)</option>
+        <option value="2">Vibração</option>
+        <option value="3">Bipe + Vibração</option>
+      </select>
+      <div class="sub" style="margin-top:12px">Categorias de alerta</div>
+      <div class="row"><span class="lblr">Calor / bateria</span><input type="checkbox" id="cAvCalor"></div>
+      <div class="row"><span class="lblr">Ping / internet</span><input type="checkbox" id="cAvPing"></div>
+      <div class="row"><span class="lblr">RAM baixa</span><input type="checkbox" id="cAvRam"></div>
+      <div class="row"><span class="lblr">Pausa</span><input type="checkbox" id="cAvPausa"></div>
+      <div class="row"><span class="lblr">Jogo travando</span><input type="checkbox" id="cAvTrav"></div>
+      <div class="row"><span class="lblr">Jogo em background</span><input type="checkbox" id="cAvBg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Backup das configurações</h2>
+    <textarea id="bk" rows="4" placeholder="O backup aparece aqui. Para restaurar, cole o texto e toque em Restaurar."></textarea>
+    <button class="btn-sec" id="bCopiar">Copiar backup</button>
+    <button class="btn-sec" id="bRest">Restaurar</button>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+const CORES=["3fb950","58a6ff","fb5607","a371f7","f778ba"];
+const PKG_BRAWL="com.supercell.brawlstars";
+const PKG_ROBLOX="com.roblox.client";
+const STORAGE_KEY="pulsehud_cfg_v2";
+
+let cfg={
+  op:92,esc:100,cor:"3fb950",estilo:0,limite:42,pausa:60,dnd:false,
+  autoBoost:false,autoBoostInt:10,autoBoostTrav:true,autoBrilho:false,
+  modoNoturno:false,preset:"casual",vibModo:2,
+  avCalor:true,avPing:true,avRam:true,avPausa:true,avTrav:true,avBg:true,
+  fav:"",hid:"",prot:""
+};
+
+const jogosBase=[
+  {pkg:PKG_BRAWL,nome:"Brawl Stars",fixo:true,ver:"Web",hoje:15,sem:90},
+  {pkg:PKG_ROBLOX,nome:"Roblox",fixo:true,ver:"Web",hoje:25,sem:140}
+];
+
+const appsBase=[
+  {pkg:PKG_BRAWL,nome:"Brawl Stars",fixo:true},
+  {pkg:PKG_ROBLOX,nome:"Roblox",fixo:true},
+  {pkg:"com.discord",nome:"Discord",fixo:false},
+  {pkg:"com.spotify.music",nome:"Spotify",fixo:false},
+  {pkg:"com.android.chrome",nome:"Chrome",fixo:false}
+];
+
+let hudPausado=false,sessaoInicio=0,jogoAtualNome="Nenhum";
+let fpsAtual=0,pingAtual=-1,ramLivreSim=2600,ramTotalSim=6144,tempSim=37.5;
+let hTemp=[],hRam=[],hFps=[],ultimoRelatorio="",pausaAvisada=false,appsAberto=false,toastTimer=null;
+
+function $(id){return document.getElementById(id);}
+function toast(msg){
+  const box=$("toastBox");
+  box.textContent=msg;
+  box.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{box.style.display="none";},3200);
+}
+function salvarCfg(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cfg));}catch(e){}}
+function carregarCfg(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw)cfg=Object.assign(cfg,JSON.parse(raw));
+  }catch(e){}
+}
+function lerLista(k){return new Set((cfg[k]||"").split(",").map(s=>s.trim()).filter(Boolean));}
+function salvarLista(k,setObj){cfg[k]=Array.from(setObj).join(",");salvarCfg();}
+
+function fmtTempo(ms){
+  if(ms<0)ms=0;
+  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  return h>0?(h+"h"+(m<10?"0":"")+m+"m"):((m<10?"0":"")+m+":"+(ss<10?"0":"")+ss);
+}
+function fmtMin(m){
+  if(m<0)return"--";
+  const h=Math.floor(m/60),mm=m%60;
+  return h>0?(h+"h"+(mm<10?"0":"")+mm):(mm+" min");
+}
+function ehNoite(){
+  if(!cfg.modoNoturno)return false;
+  const h=new Date().getHours();
+  return h>=22||h<6;
+}
+function calcularScore(temp,fps,ping){
+  let s=100;
+  if(temp>=cfg.limite)s-=30;else if(temp>=cfg.limite-3)s-=15;
+  if(fps>0){if(fps<25)s-=25;else if(fps<40)s-=10;}
+  if(ping>200)s-=20;else if(ping>100)s-=8;else if(ping===-2)s-=15;
+  return Math.max(0,Math.min(100,s));
+}
+function classeScore(s){return s>=80?"bom":(s>=50?"mid":"ruim");}
+
+function emitirAlerta(texto){
+  const av=$("avisoHud");
+  av.textContent=texto;
+  av.style.display="block";
+  if((cfg.vibModo===2||cfg.vibModo===3)&&navigator.vibrate){
+    try{navigator.vibrate(350);}catch(e){}
+  }
+  if(cfg.vibModo===1||cfg.vibModo===3){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){
+        const ac=new AC(),osc=ac.createOscillator(),g=ac.createGain();
+        osc.type="sine";osc.frequency.value=880;g.gain.value=0.08;
+        osc.connect(g);g.connect(ac.destination);osc.start();
+        setTimeout(()=>{osc.stop();ac.close();},220);
+      }
+    }catch(e){}
+  }
+}
+
+function aplicarAparencia(){
+  const opEf=ehNoite()?Math.min(100,cfg.op+5):cfg.op;
+  document.documentElement.style.setProperty("--cor","#"+cfg.cor);
+  document.documentElement.style.setProperty("--op",(opEf/100).toFixed(2));
+  document.documentElement.style.setProperty("--esc",(cfg.esc/100).toFixed(2));
+  const hud=$("hudBox");
+  hud.classList.remove("estilo-min","estilo-glass");
+  if(cfg.estilo===1)hud.classList.add("estilo-min");
+  else if(cfg.estilo===2)hud.classList.add("estilo-glass");
+  $("pCasual").className=cfg.preset==="casual"?"on":"";
+  $("pMaratona").className=cfg.preset==="maratona"?"on":"";
+}
+
+function montaChips(){
+  const box=$("chips");box.innerHTML="";
+  CORES.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"+(c===cfg.cor?" sel":"");
+    b.style.background="#"+c;
+    b.onclick=()=>{cfg.cor=c;salvarCfg();aplicarAparencia();montaChips();};
+    box.appendChild(b);
+  });
+}
+
+function sincronizarCfg(){
+  const F={pct:x=>x+"%",c:x=>x+" °C",min:x=>Number(x)===0?"desligado":x+" min",num:x=>x};
+  $("rOp").value=cfg.op;$("vOp").textContent=F.pct(cfg.op);
+  $("rEsc").value=cfg.esc;$("vEsc").textContent=F.pct(cfg.esc);
+  $("rLim").value=cfg.limite;$("vLim").textContent=F.c(cfg.limite);
+  $("rPausa").value=cfg.pausa;$("vPausa").textContent=F.min(cfg.pausa);
+  $("rBoostInt").value=cfg.autoBoostInt;$("vBoostInt").textContent=F.num(cfg.autoBoostInt);
+  $("selEstilo").value=String(cfg.estilo);
+  $("selVib").value=String(cfg.vibModo);
+  const keys=["dnd","autoBoost","autoBoostTrav","autoBrilho","modoNoturno","avCalor","avPing","avRam","avPausa","avTrav","avBg"];
+  const ids=["cDnd","cAutoBoost","cBoostTrav","cAutoBrilho","cNoturno","cAvCalor","cAvPing","cAvRam","cAvPausa","cAvTrav","cAvBg"];
+  keys.forEach((k,i)=>{$(ids[i]).checked=!!cfg[k];});
+  aplicarAparencia();montaChips();
+}
+
+function aplicarPreset(nome){
+  cfg.preset=nome;
+  if(nome==="casual"){cfg.op=92;cfg.esc=100;cfg.cor="3fb950";cfg.limite=42;cfg.pausa=60;cfg.estilo=0;}
+  else{cfg.op=95;cfg.esc=106;cfg.cor="fb5607";cfg.limite=40;cfg.pausa=20;cfg.estilo=0;}
+  salvarCfg();sincronizarCfg();toast("Preset "+nome+" aplicado");
+}
+
+function montaJogos(){
+  const lista=$("lista");lista.innerHTML="";
+  const fav=lerLista("fav"),hid=lerLista("hid"),vistos=new Set(),exibidos=[];
+  jogosBase.forEach(j=>{if(j.fixo||!hid.has(j.pkg)){exibidos.push(j);vistos.add(j.pkg);}});
+  fav.forEach(pkg=>{
+    if(!vistos.has(pkg)){
+      const found=appsBase.find(a=>a.pkg===pkg);
+      exibidos.push({pkg,nome:found?found.nome:pkg,fixo:false,ver:"Web",hoje:0,sem:0});
+      vistos.add(pkg);
+    }
+  });
+  exibidos.forEach(j=>{
+    const g=document.createElement("div");g.className="game";
+    const ico=document.createElement("div");ico.className="ico";ico.textContent=j.nome.slice(0,2).toUpperCase();g.appendChild(ico);
+    const gname=document.createElement("div");gname.className="gname";gname.textContent=j.nome;g.appendChild(gname);
+    const gst=document.createElement("div");gst.className="gst";gst.textContent="Modo "+(j.ver||"Web")+" • Hoje: "+fmtMin(j.hoje)+" • 7 dias: "+fmtMin(j.sem);g.appendChild(gst);
+    const bPlay=document.createElement("button");bPlay.className="btn-play";bPlay.textContent="Jogar / Iniciar sessão";bPlay.onclick=()=>iniciarJogo(j.pkg,j.nome);g.appendChild(bPlay);
+    const r2=document.createElement("div");r2.className="row2";
+    const bStore=document.createElement("button");bStore.className="btn-mini";bStore.textContent="Play Store";
+    bStore.onclick=()=>window.open("https://play.google.com/store/apps/details?id="+encodeURIComponent(j.pkg),"_blank");
+    r2.appendChild(bStore);
+    if(!j.fixo){
+      const bRm=document.createElement("button");bRm.className="btn-mini";bRm.textContent="Tirar da tela";
+      bRm.onclick=()=>{alternarNaTela(j.pkg);montaJogos();if(appsAberto)desenhaApps();};
+      r2.appendChild(bRm);
+    }
+    g.appendChild(r2);lista.appendChild(g);
+  });
+}
+
+function alternarNaTela(pkg){
+  if(pkg===PKG_BRAWL||pkg===PKG_ROBLOX)return;
+  const fav=lerLista("fav"),hid=lerLista("hid"),naTela=fav.has(pkg)&&!hid.has(pkg);
+  if(naTela){fav.delete(pkg);hid.add(pkg);}else{fav.add(pkg);hid.delete(pkg);}
+  salvarLista("fav",fav);salvarLista("hid",hid);
+}
+function alternarProtegido(pkg){
+  const prot=lerLista("prot");
+  if(prot.has(pkg))prot.delete(pkg);else prot.add(pkg);
+  salvarLista("prot",prot);
+}
+
+function desenhaApps(){
+  const box=$("apps");box.innerHTML="";
+  const q=($("busca").value||"").toLowerCase().trim();
+  const fav=lerLista("fav"),hid=lerLista("hid"),prot=lerLista("prot");
+  let count=0;
+  appsBase.forEach(a=>{
+    if(q&&a.nome.toLowerCase().indexOf(q)<0&&a.pkg.toLowerCase().indexOf(q)<0)return;
+    count++;
+    const fixo=a.pkg===PKG_BRAWL||a.pkg===PKG_ROBLOX;
+    const naTela=fixo||(fav.has(a.pkg)&&!hid.has(a.pkg));
+    const isProt=prot.has(a.pkg);
+    const row=document.createElement("div");row.className="app";
+    const ico=document.createElement("div");ico.className="aico";ico.textContent=a.nome.slice(0,1).toUpperCase();row.appendChild(ico);
+    const mid=document.createElement("div");mid.className="amid";
+    const aname=document.createElement("div");aname.className="aname";aname.textContent=a.nome;mid.appendChild(aname);
+    const btns=document.createElement("div");btns.className="abtns";
+    if(!fixo){
+      const b1=document.createElement("button");b1.className="btn-mini";b1.textContent=naTela?"Tirar da tela":"Pôr na tela";
+      b1.onclick=()=>{alternarNaTela(a.pkg);desenhaApps();montaJogos();};btns.appendChild(b1);
+    }
+    const b2=document.createElement("button");b2.className="btn-mini";b2.textContent=isProt?"Protegido":"Proteger";
+    if(isProt)b2.style.color="#3fb950";
+    b2.onclick=()=>{alternarProtegido(a.pkg);desenhaApps();};btns.appendChild(b2);
+    const b3=document.createElement("button");b3.className="btn-mini";b3.textContent="Abrir";
+    b3.onclick=()=>iniciarJogo(a.pkg,a.nome);btns.appendChild(b3);
+    mid.appendChild(btns);row.appendChild(mid);box.appendChild(row);
+  });
+  $("contaApps").textContent=count+" apps";
+}
+
+function iniciarJogo(pkg,nome){
+  sessaoInicio=Date.now();jogoAtualNome=nome||pkg;pausaAvisada=false;hudPausado=false;
+  $("hudPausar").textContent="Pausar";$("avisoHud").style.display="none";
+  hTemp=[];hRam=[];hFps=[];
+  limparRam(true);
+  toast("Sessão iniciada: "+jogoAtualNome);
+  atualizarHud();
+}
+function limparRam(silencioso){
+  const antes=ramLivreSim;
+  ramLivreSim=Math.min(ramTotalSim-1200,ramLivreSim+320);
+  const ganho=ramLivreSim-antes;
+  if(!silencioso){
+    toast("RAM otimizada: +"+ganho+" MB livres");
+    if(cfg.avRam)emitirAlerta("RAM limpa: +"+ganho+" MB livres");
+  }
+  atualizarHud();
+}
+function encerrarSessao(){
+  if(sessaoInicio===0){toast("Nenhuma sessão ativa.");return;}
+  const dur=fmtTempo(Date.now()-sessaoInicio);
+  const fpsMed=hFps.length?Math.round(hFps.reduce((a,b)=>a+b,0)/hFps.length):0;
+  const tempMax=hTemp.length?Math.max.apply(null,hTemp).toFixed(1):tempSim.toFixed(1);
+  const ramMax=hRam.length?Math.max.apply(null,hRam):(ramTotalSim-ramLivreSim);
+  const score=calcularScore(Number(tempMax),fpsMed,pingAtual);
+  ultimoRelatorio="Sessão ("+jogoAtualNome+"): "+dur+" • Temp máx: "+tempMax+"°C • FPS méd: "+fpsMed+" • RAM máx: "+ramMax+"MB • Score: "+score+"/100";
+  sessaoInicio=0;jogoAtualNome="Nenhum";
+  toast(ultimoRelatorio);
+  atualizarHud();
+}
+
+function desenhaLinha(id,dados,cor){
+  const c=$(id);if(!c)return;
+  const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+  if(!dados||dados.length<2)return;
+  let mx=Math.max.apply(null,dados),mn=Math.min.apply(null,dados);
+  if(mx===mn)mx=mn+1;
+  g.strokeStyle=cor;g.lineWidth=2;g.beginPath();
+  for(let i=0;i<dados.length;i++){
+    const x=i*(c.width/(dados.length-1));
+    const y=c.height-5-((dados[i]-mn)/(mx-mn))*(c.height-10);
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.stroke();
+}
+function resumoSerie(d,suf){
+  if(!d||!d.length)return"sem dados";
+  const soma=d.reduce((a,b)=>a+b,0),mn=Math.min.apply(null,d),mx=Math.max.apply(null,d);
+  return"mín "+mn.toFixed(0)+" • média "+(soma/d.length).toFixed(0)+" • máx "+mx.toFixed(0)+suf;
+}
+function atualizarHistorico(){
+  desenhaLinha("gTemp",hTemp,"#fb5607");
+  desenhaLinha("gRam",hRam,"#58a6ff");
+  desenhaLinha("gFps",hFps,"#3fb950");
+  $("rTemp").textContent=resumoSerie(hTemp," °C");
+  $("rRam").textContent=resumoSerie(hRam," MB");
+  $("rFps").textContent=resumoSerie(hFps," fps");
+}
+
+function atualizarHud(){
+  const dur=sessaoInicio>0?(Date.now()-sessaoInicio):0;
+  $("tempoHud").textContent=fmtTempo(dur);
+  $("jogoAtivoHud").textContent=jogoAtualNome;
+  const usada=Math.max(0,ramTotalSim-ramLivreSim);
+  $("ramHud").textContent=usada+"/"+ramTotalSim+"MB";
+  $("tempHud").textContent=tempSim.toFixed(1)+"°C";
+  $("redeHud").textContent=navigator.onLine?"Online":"Sem rede";
+  $("pingHud").textContent=pingAtual>=0?(pingAtual+" ms"):"-- ms";
+  $("dndHud").textContent=(cfg.dnd&&sessaoInicio>0)?"Ativo":"Off";
+  $("maratonaHud").textContent=cfg.preset==="maratona"?"Sim":"Não";
+  const score=calcularScore(tempSim,fpsAtual,pingAtual);
+  const elScore=$("scoreHud");
+  elScore.className="score "+classeScore(score);
+  elScore.textContent=score+"/100";
+  const quente=tempSim>=cfg.limite;
+  $("hudBox").classList.toggle("hot",quente);
+  if(quente&&cfg.avCalor)emitirAlerta("Temperatura elevada ("+tempSim.toFixed(1)+"°C >= "+cfg.limite+"°C)");
+  let pausaLim=cfg.pausa;
+  if(cfg.preset==="maratona"&&pausaLim>0)pausaLim=Math.max(15,Math.min(pausaLim,25));
+  if(pausaLim>0&&sessaoInicio>0){
+    const pct=Math.min(100,Math.max(0,((dur/60000)/pausaLim)*100));
+    $("barraPausa").style.width=pct+"%";
+    $("barraPausa").style.background=pct>=100?"#f85149":("#"+cfg.cor);
+    if(pct>=100&&!pausaAvisada&&cfg.avPausa){pausaAvisada=true;emitirAlerta("Hora de uma pausa! Você joga há "+pausaLim+" min");}
+  }else{$("barraPausa").style.width="0%";}
+  if(!hudPausado&&sessaoInicio>0){
+    tempSim=Math.min(48.5,Math.max(35.0,tempSim+((Math.random()-0.45)*0.4)));
+    ramLivreSim=Math.min(ramTotalSim-1100,Math.max(900,ramLivreSim+Math.round((Math.random()-0.52)*45)));
+    hTemp.push(Number(tempSim.toFixed(1)));
+    hRam.push(Math.max(0,ramTotalSim-ramLivreSim));
+    hFps.push(fpsAtual||60);
+    if(hTemp.length>120){hTemp.shift();hRam.shift();hFps.shift();}
+  }
+}
+
+async function testarVelocidade(){
+  $("vel").textContent="Testando...";
+  const t0=performance.now();
+  try{
+    await fetch("https://www.gstatic.com/generate_204",{mode:"no-cors",cache:"no-store"});
+    pingAtual=Math.max(1,Math.round(performance.now()-t0));
+    const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    $("vel").textContent=(conn&&conn.downlink)?("↓ ~"+conn.downlink+" Mbps • Ping ~"+pingAtual+" ms"):("Conexão ativa • Ping ~"+pingAtual+" ms");
+  }catch(e){
+    pingAtual=-2;$("vel").textContent="Falhou ou sem acesso à rede.";
+  }
+  atualizarHud();
+}
+
+let frames=0,lastFpsTime=performance.now();
+function loopFps(now){
+  frames++;const dt=now-lastFpsTime;
+  if(dt>=500){
+    if(!hudPausado){
+      fpsAtual=Math.round((frames*1000)/dt);
+      $("fpsHud").textContent=fpsAtual;
+      desenhaLinha("grafHud",hFps.slice(-40),"#"+cfg.cor);
+    }
+    frames=0;lastFpsTime=now;
+  }
+  requestAnimationFrame(loopFps);
+}
+
+function bindControles(){
+  $("selEstilo").onchange=function(){cfg.estilo=Number(this.value);salvarCfg();aplicarAparencia();};
+  $("selVib").onchange=function(){cfg.vibModo=Number(this.value);salvarCfg();};
+  $("rOp").oninput=function(){cfg.op=Number(this.value);$("vOp").textContent=cfg.op+"%";aplicarAparencia();};
+  $("rOp").onchange=salvarCfg;
+  $("rEsc").oninput=function(){cfg.esc=Number(this.value);$("vEsc").textContent=cfg.esc+"%";aplicarAparencia();};
+  $("rEsc").onchange=salvarCfg;
+  $("rLim").oninput=function(){cfg.limite=Number(this.value);$("vLim").textContent=cfg.limite+" °C";atualizarHud();};
+  $("rLim").onchange=salvarCfg;
+  $("rPausa").oninput=function(){cfg.pausa=Number(this.value);$("vPausa").textContent=cfg.pausa===0?"desligado":cfg.pausa+" min";atualizarHud();};
+  $("rPausa").onchange=salvarCfg;
+  $("rBoostInt").oninput=function(){cfg.autoBoostInt=Number(this.value);$("vBoostInt").textContent=cfg.autoBoostInt;};
+  $("rBoostInt").onchange=salvarCfg;
+
+  const keys=["dnd","autoBoost","autoBoostTrav","autoBrilho","modoNoturno","avCalor","avPing","avRam","avPausa","avTrav","avBg"];
+  const ids=["cDnd","cAutoBoost","cBoostTrav","cAutoBrilho","cNoturno","cAvCalor","cAvPing","cAvRam","cAvPausa","cAvTrav","cAvBg"];
+  keys.forEach((k,i)=>{
+    $(ids[i]).onchange=function(){cfg[k]=!!this.checked;salvarCfg();aplicarAparencia();atualizarHud();};
+  });
+
+  $("btnApps").onclick=function(){
+    appsAberto=!appsAberto;$("appsBox").style.display=appsAberto?"block":"none";
+    this.textContent=appsAberto?"Esconder lista de apps e atalhos":"Ver lista de apps e atalhos";
+    if(appsAberto)desenhaApps();
+  };
+  $("busca").oninput=desenhaApps;
+  $("bRam").onclick=()=>limparRam(false);
+  $("hudLimpar").onclick=()=>limparRam(false);
+  $("hudPausar").onclick=function(){
+    hudPausado=!hudPausado;this.textContent=hudPausado?"Retomar":"Pausar";
+    toast(hudPausado?"HUD pausado":"HUD retomado");
+  };
+  $("hudEncerrar").onclick=encerrarSessao;
+  $("bVel").onclick=testarVelocidade;
+  $("bModo").onclick=function(){
+    $("outModo").textContent="Preset: "+cfg.preset.toUpperCase()+" • Limite calor: "+cfg.limite+"°C • Escala: "+cfg.esc+"%";
+  };
+  $("bHist").onclick=atualizarHistorico;
+  $("bCsv").onclick=function(){
+    let csv="indice,temp_c,ram_mb,fps\n";
+    for(let i=0;i<hTemp.length;i++)csv+=i+","+(hTemp[i]??"")+","+(hRam[i]??"")+","+(hFps[i]??"")+"\n";
+    $("bk").value=csv;toast("CSV gerado na caixa abaixo.");
+  };
+  $("bShare").onclick=function(){
+    $("bk").value=ultimoRelatorio||("Score atual: "+calcularScore(tempSim,fpsAtual,pingAtual)+"/100 • FPS: "+fpsAtual);
+    toast("Relatório pronto para copiar.");
+  };
+  $("btnAdv").onclick=function(){
+    $("advBox").classList.toggle("on");
+    this.textContent=$("advBox").classList.contains("on")?"Esconder opções avançadas":"Mostrar opções avançadas";
+  };
+  $("bCopiar").onclick=async function(){
+    const txt=$("bk").value.trim()?$("bk").value:JSON.stringify(cfg,null,2);
+    $("bk").value=txt;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);toast("Backup copiado!");return;}}catch(e){}
+    $("bk").select();try{document.execCommand("copy");toast("Backup copiado!");}catch(e){toast("Copie o texto manualmente.");}
+  };
+  $("bRest").onclick=function(){
+    try{
+      cfg=Object.assign(cfg,JSON.parse($("bk").value));
+      salvarCfg();sincronizarCfg();montaJogos();if(appsAberto)desenhaApps();atualizarHud();
+      toast("Backup restaurado!");
+    }catch(e){toast("JSON inválido para restaurar.");}
+  };
+}
+
+carregarCfg();sincronizarCfg();montaJogos();bindControles();atualizarHud();atualizarHistorico();
+setInterval(()=>{atualizarHud();atualizarHistorico();},1500);
+requestAnimationFrame(loopFps);
+</script>
+</body>
+</html>
